@@ -1,0 +1,108 @@
+## до 11 строки были не имеющие отношения к проекту команды
+   11  nmcli -p device show
+   12  ip addr show
+   13  nmcli -p device show
+   14  cat /etc/fedora-release
+   15  sudo hostnamectl set-hostname mephi-2026.domain.local
+   16  hostnamectl
+   17  sudo nmcli connection add type dummy ifname study0 con-name study
+   18  sudo nmcli connection modify study ipv4.method manual
+   19  sudo nmcli connection modify study ipv4.adresses 192.168.1.100/24
+   20  nmcli connection show
+   21  sudo nmcli connection modify study ipv4.addresses "192.168.1.100/24"
+   22  nmcli connection show study | grep ipv4
+   23  sudo nmcli connection modify study ipv4.method manual
+   24  sudo nmcli connection modify study ipv4.method manual ipv4.addresses "192.168.1.100/24"
+   25  sudo nmcli connection modify study ipv4.gateway "192.168.1.1"
+   26  sudo nmcli connection modify study ipv4.dns "8.8.8.8"
+   27  sudo nmcli connection up study
+   28  nmcli connection show study | grep ipv4
+   29  ip a show study0
+   30  ip r
+   31  ip route
+   32  ping -c 4 8.8.8.8
+   33  ping -c 4 192.168.1.1
+   34  ping -c 4 8.8.8.8 > /tmp/network_check.txt
+   35  ping -c 4 192.168.1.1 > /tmp/network_check.txt
+   36  sudo dnf install -y nginx tcpdump libcap-ng-utils
+   37  cd /tmp
+   38  sudo dnf download tcpdump
+   39  sudo rpm -ivh /tmp/tcpdump-*.rpm --replacepkgs
+   40  sudo fdisk /dev/sdb     ## тут пробовала как в задании, но оказалосьу меня диски nvme
+   41  lsblk -o name,size,type,mountpoint
+   42  sudo fdisk -l
+   43  findmnt
+   44  sudo mkfs.ext4 -L METHI_DATA /dev/nvme0n1p6
+   45  lsblk -f /dev/nvme0n1p6
+   46  sudo mkdir -p /data/methi-web
+   47  sudo nano /etc/fstab
+   48  sudo mount -a
+   49  systemctl daemon-reload
+   50  sudo mount -a
+   51  sudo nano /etc/fstab
+   52  sudo mount -a
+   53  systemctl daemon-reload
+   54  sudo mount -a
+   55  lsblk -f /dev/nvme0n1p6
+   56  sudo e2label /dev/nvme0n1p6 MEPHI_DATA
+   57  lsblk -f /dev/nvme0n1p6
+   58  sudo mount -a
+   59  sudo mkdir -p /data/mephi-web
+   60  ls -ld /data/mephi-web
+   61  sudo mount -a
+   62  sudo systemctl start nginx
+   63  sudo systemctl enable nginx
+   64  sudo journalctl -u nginx --since "5 minutes ago" > /tmp/nginx_recent_logs.txt
+   65  sudo useradd -m mephi-admin
+   66  echo 'mephi-admin:P@ssw0rd2026' | sudo chpasswd
+   67  sudo groupadd mephi-devs
+   68  sudo usermod -aG mephi-devs mephi-admin
+   69  sudo chown mephi-admin:mephi-devs /data/mephi-web
+   70  sudo chmod 2775 /data/mephi-web
+   71  sudo setenforce 1
+   72  sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config
+   73  sudo semanage fcontext -a -t httpd_sys_content_t "/data/mephi-web(/.*)?"
+   74  sudo restorecon -Rv /data/mephi-web
+   75  sudo chmod u-s /usr/sbin/tcpdump
+   76  sudo setcap cap_net_raw,cap_net_admin+ep /usr/sbin/tcpdump
+   77  getcap /usr/sbin/tcpdump
+   78  sudo -u mephi-admin tcpdump --help
+   79  sudo -u mephi-admin bash -c 'echo "Hello from Student: M2551050" > /data/mephi-web/index.html'
+   80  sudo bash -c 'cat > /etc/nginx/conf.d/mephi.conf << EOF
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    root /data/mephi-web;
+    index index.html;
+}
+EOF'
+   81  sudo nginx -t
+   82  sudo systemctl restart nginx
+   83  curl http://localhost
+   84  curl http://192.168.1.100
+   85  history > ~/project_history.txt
+   86  cp /etc/fstab ~/fstab.txt
+   87  getenforce > ~/selinux_status.txt
+   88  ls -Zd /data/mephi-web > ~/file_contexts.txt
+   89  getcap /usr/sbin/tcpdump > ~/tcpdump_capabilities.txt
+   90  stat /data/mephi-web > ~/permissions.txt
+   91  id mephi-admin > ~/users_groups.txt
+   92  getent group mephi-devs >> ~/users_groups.txt
+   93  curl -s http://192.168.1.100 > ~/curl_output.txt
+   94  ping -c 4 192.168.1.1 > ~/network_check.txt
+   95  ping -c 4 8.8.8.8 >> ~/network_check.txt
+   96  journalctl -u nginx --since "5 minutes ago" > ~/nginx_recent_logs.txt
+   97  echo "root" | sudo tee /etc/ssh/denied_users
+   98  sudo sed -i '1i auth required pam_listfile.so onerr=succeed item=user sense=deny file=/etc/ssh/denied_users' /etc/pam.d/login
+   99  echo "DenyUsers root" | sudo tee -a /etc/ssh/sshd_config
+  100  history > ~/project_history.txt
+  101  cp /etc/fstab ~/fstab.txt
+  102  getenforce > ~/selinux_status.txt
+  103  ls -Zd /data/mephi-web > ~/file_contexts.txt
+  104  getcap /usr/sbin/tcpdump > ~/tcpdump_capabilities.txt
+  105  stat /data/mephi-web > ~/permissions.txt
+  106  id mephi-admin > ~/users_groups.txt
+  107  getent group mephi-devs >> ~/users_groups.txt
+  108  sudo systemctl restart sshd
+
